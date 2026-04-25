@@ -1,0 +1,26 @@
+.env
+node_modules/
+logs/
+*.log
+*.key
+*.crt
+*backup*
+*.old
+*.clean
+*.fixed
+*pre-*
+nginx/
+docker-compose.yml
+install-*.sh
+configure-*.sh
+start-*.sh
+neural-os*
+api.py
+!/public/
+package.json.old
+package-lock.json
+holosphere-manager.js
+chief vps mantinence officer/
+!public/index.html
+!public/login.html
+!public/auth-receiver.js

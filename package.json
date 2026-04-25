@@ -1,0 +1,41 @@
+{
+  "name": "neural-os-vps-dashboard",
+  "version": "2.077.0",
+  "description": "Chief Maintenance Officer VPS Dashboard - Real-time system monitoring, code editing, and debugging",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "install-deps": "npm install"
+  },
+  "keywords": [
+    "vps",
+    "dashboard",
+    "monitoring",
+    "maintenance",
+    "cyberpunk"
+  ],
+  "author": "Chief Maintenance Officer",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.2",
+    "chokidar": "^3.5.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "fs-extra": "^11.1.1",
+    "glob": "^10.3.10",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^1.4.5-lts.1",
+    "node-pty": "^1.0.0",
+    "pidusage": "^3.0.2",
+    "systeminformation": "^5.21.15",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
