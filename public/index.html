@@ -1119,7 +1119,7 @@
             document.getElementById('loginOverlay').style.display = 'flex';
             document.getElementById('loginStep1').style.display = 'block';
             document.getElementById('loginStep2').style.display = 'none';
-            document.getElementById('loginPassword').value = '';
+            // document.getElementById('loginPassword').value = '';
             document.getElementById('login2FA').value = '';
             document.getElementById('loginError').textContent = '';
         }
@@ -1339,7 +1339,7 @@
             } catch (e) { console.error('Security fetch failed:', e); }
         }
 
-        async function fetchLogs() {
+        async function fetchNetworkData() { try { const data = await apiCall('/api/system/network'); updateNetworkPanel(data); } catch (e) { console.error('Network fetch failed:', e); } } async function fetchLogs() {
             try {
                 const data = await apiCall('/api/security/logs?limit=100');
                 const logsOutput = document.getElementById('logsOutput');
@@ -1706,7 +1706,7 @@ function logTest(msg, type = 'info') {
 
 function testGenesisHealth() {
     document.getElementById('genesisStatus').textContent = 'TESTING...';
-    fetch('http://localhost:3000/api/health')
+    fetch('https://verilysovereign.org/genesis/api/health')
         .then(r => r.json())
         .then(d => {
             document.getElementById('genesisStatus').textContent = 'ONLINE';
@@ -1723,7 +1723,7 @@ function testGenesisHealth() {
 function testGenesisGenerate() {
     const prompt = document.getElementById('testPrompt').value || 'a beautiful sunset';
     document.getElementById('genesisStatus').textContent = 'GENERATING...';
-    fetch('http://localhost:3000/api/generate', {
+    fetch('https://verilysovereign.org/genesis/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt })
@@ -1789,7 +1789,7 @@ function testStore() {
 function testNeuralEndpoint() {
     const endpoint = document.getElementById('neuralEndpoint').value;
     document.getElementById('neuralTestStatus').textContent = 'TESTING...';
-    fetch(endpoint)
+    apiCall(endpoint)
         .then(r => r.json())
         .then(d => {
             document.getElementById('neuralTestStatus').textContent = 'OK';

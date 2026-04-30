@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL-OS // CHIEF MAINTENANCE OFFICER TERMINAL v2.077</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #00ff41;
+            --neon-yellow: #ffff00;
+            --neon-orange: #ff6600;
+            --neon-purple: #9d00ff;
+            --neon-red: #ff0040;
+            --bg-dark: #0a0a0f;
+            --bg-panel: #0d1117;
+            --bg-grid: #111827;
+            --text-primary: #e0e0e0;
+            --text-secondary: #8899a6;
+            --border-color: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        @keyframes flicker {
+            0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% {
+                opacity: 1;
+                text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+            }
+            20%, 21.999%, 63%, 63.999%, 65%, 69.999% {
+                opacity: 0.8;
+                text-shadow: none;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan); }
+            50% { box-shadow: 0 0 20px var(--neon-cyan), 0 0 30px var(--neon-cyan), 0 0 40px var(--neon-cyan); }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes border-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes data-stream {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Matrix Rain Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.08;
+        }
+
+        /* CRT Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: data-stream 10s linear infinite;
+        }
+
+        .scanlines::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 243, 255, 0.1);
+            animation: scanline 6s linear infinite;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--neon-cyan);
+            margin-bottom: 30px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(0,243,255,0.05) 0%, transparent 100%);
+        }
+
+        .header::before, .header::after {
+            content: "◆ ◆ ◆";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neon-cyan);
+            font-size: 14px;
+            letter-spacing: 10px;
+        }
+
+        .header::before { left: 30px; }
+        .header::after { right: 30px; }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+            animation: flicker 4s infinite;
+        }
+
+        .header .subtitle {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            color: var(--neon-pink);
+            letter-spacing: 4px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .header .system-time {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 0.9rem;
+            color: var(--neon-green);
+        }
+
+        .header .uptime-display {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-size: 0.9rem;
+            color: var(--neon-yellow);
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,243,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+
+        .nav-tab:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        .nav-tab.active {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4), inset 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Panel Cards */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+            background-size: 300% 100%;
+            animation: border-flow 3s linear infinite;
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title::before {
+            content: "▶";
+            color: var(--neon-pink);
+            font-size: 0.7rem;
+        }
+
+        .panel-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: pulse 2s infinite;
+        }
+
+        .panel-content {
+            padding: 20px;
+        }
+
+        /* Metrics Display */
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-low { background: linear-gradient(90deg, var(--neon-green), #00cc33); }
+        .progress-medium { background: linear-gradient(90deg, var(--neon-yellow), #cc9900); }
+        .progress-high { background: linear-gradient(90deg, var(--neon-orange), #cc3300); }
+        .progress-critical { background: linear-gradient(90deg, var(--neon-red), #cc0000); }
+
+        /* Service Status Grid */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .service-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .service-item:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .service-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .service-name {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .service-status {
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-online { color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); }
+        .status-offline { color: var(--neon-red); text-shadow: 0 0 10px var(--neon-red); }
+        .status-warning { color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow); }
+
+        /* Terminal Section */
+        .terminal-panel {
+            background: #000;
+            border: 1px solid var(--neon-green);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: rgba(0, 255, 65, 0.1);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--neon-green);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .terminal-title {
+            color: var(--neon-green);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .terminal-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+
+        .terminal-btn.close { background: var(--neon-red); }
+        .terminal-btn.minimize { background: var(--neon-yellow); }
+        .terminal-btn.maximize { background: var(--neon-green); }
+
+        .terminal-body {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .terminal-output {
+            color: var(--neon-green);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .terminal-prompt {
+            color: var(--neon-cyan);
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--neon-green);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            flex: 1;
+            outline: none;
+        }
+
+        /* Log Viewer */
+        .log-container {
+            background: #000;
+            border: 1px solid var(--neon-purple);
+            border-radius: 4px;
+            height: 500px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .log-toolbar {
+            background: rgba(157, 0, 255, 0.1);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--neon-purple);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .log-filter {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+            color: var(--text-primary);
+            padding: 5px 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .log-filter:hover, .log-filter.active {
+            background: var(--neon-purple);
+            color: #000;
+        }
+
+        .log-search {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+            color: var(--text-primary);
+            padding: 5px 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .log-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            gap: 15px;
+        }
+
+        .log-timestamp {
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .log-level {
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .log-level.info { background: rgba(0, 243, 255, 0.2); color: var(--neon-cyan); }
+        .log-level.warn { background: rgba(255, 255, 0, 0.2); color: var(--neon-yellow); }
+        .log-level.error { background: rgba(255, 0, 64, 0.2); color: var(--neon-red); }
+        .log-level.debug { background: rgba(0, 255, 65, 0.2); color: var(--neon-green); }
+
+        .log-message {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        /* Process Table */
+        .process-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .process-table th {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            text-align: left;
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 500;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--neon-cyan);
+        }
+
+        .process-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .process-table tr:hover {
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .process-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-action {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .btn-action.kill {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        .btn-action.kill:hover {
+            background: var(--neon-red);
+            color: #000;
+        }
+
+        /* Network Diagnostics */
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .network-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+        }
+
+        .network-card h3 {
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .network-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .network-stat:last-child {
+            border-bottom: none;
+        }
+
+        /* Graph Canvas */
+        .graph-container {
+            height: 200px;
+            position: relative;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+        }
+
+        .graph-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Alert Banner */
+        .alert-banner {
+            background: linear-gradient(90deg, rgba(255,0,64,0.2), rgba(255,102,0,0.2));
+            border: 1px solid var(--neon-red);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        .alert-banner.show {
+            display: flex;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            color: var(--neon-red);
+        }
+
+        .alert-text {
+            color: var(--neon-red);
+            font-weight: bold;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animations for value changes */
+        .value-changed {
+            animation: glitch 0.3s ease;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-pink);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tab {
+                padding: 10px 20px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Boot Sequence Animation */
+        .boot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .boot-text {
+            color: var(--neon-green);
+            font-size: 0.9rem;
+            line-height: 1.8;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .boot-line {
+            opacity: 0;
+            animation: bootLine 0.1s ease forwards;
+        }
+
+        @keyframes bootLine {
+            to { opacity: 1; }
+        }
+
+        /* Full width sections */
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn-quick {
+            background: linear-gradient(135deg, rgba(0,243,255,0.1), rgba(157,0,255,0.1));
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 10px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-quick:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        /* System Info Grid */
+        .system-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-left: 3px solid var(--neon-cyan);
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Rain Canvas -->
+    <canvas id="matrix-canvas"></canvas>
+    
+    <!-- CRT Scanline Effect -->
+    <div class="scanlines"></div>
+
+    <!-- Boot Sequence Overlay -->
+    <div class="boot-overlay" id="bootOverlay">
+        <div class="boot-text" id="bootText"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Alert Banner -->
+        <div class="alert-banner" id="alertBanner">
+            <span class="alert-icon">⚠</span>
+            <span class="alert-text" id="alertText">SYSTEM ALERT: High CPU Usage Detected</span>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="uptime-display" id="uptimeDisplay">UPTIME: 00:00:00</div>
+            <div class="system-time" id="systemTime">2024-01-01 00:00:00 UTC</div>
+            <h1>NEURAL-OS v2.077</h1>
+            <div class="subtitle">Chief Maintenance Officer Terminal // VPS Diagnostics Grid</div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="overview">Overview</button>
+            <button class="nav-tab" data-tab="services">Services</button>
+            <button class="nav-tab" data-tab="processes">Processes</button>
+            <button class="nav-tab" data-tab="logs">Log Analyzer</button>
+            <button class="nav-tab" data-tab="network">Network</button>
+            <button class="nav-tab" data-tab="terminal">Terminal</button>
+        </nav>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overviewTab">
+            <div class="dashboard-grid">
+                <!-- CPU Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">CPU_CORES // PROCESSOR</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="metric-row">
+                            <span class="metric-label">Overall Usage</span>
+                            <span class="metric-value" id="cpuUsage">0%</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-low" id="cpuBar" style="width: 0%"></div>
+                        </div>
+                        <div class="metric-row" style="margin-top: 15px;">
+                            <span class="metric-label">Cores Active</span>
+                            <span class="metric-value" id="cpuCores">0/0</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Frequency</span>
+                            <span class="metric-value" id="cpuFreq">0.00 GHz</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Temperature</span>
+                            <span class="metric-value" id="cpuTemp">0°C</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Load Average</span>
+                            <span class="metric-value" id="loadAvg">0.00 0.00 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">MEMORY_BANKS // RAM</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="metric-row">
+                            <span class="metric-label">Used Memory</span>
+                            <span class="metric-value" id="memUsed">0 GB / 0 GB</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-low" id="memBar" style="width: 0%"></div>
+                        </div>
+                        <div class="metric-row" style="margin-top: 15px;">
+                            <span class="metric-label">Available</span>
+                            <span class="metric-value" id="memAvailable">0 GB</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Cached</span>
+                            <span class="metric-value" id="memCached">0 GB</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Buffers</span>
+                            <span class="metric-value" id="memBuffers">0 GB</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Swap Usage</span>
+                            <span class="metric-value" id="swapUsage">0 GB / 0 GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disk Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">STORAGE_ARRAYS // DISK</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="metric-row">
+                            <span class="metric-label">Root (/) Usage</span>
+                            <span class="metric-value" id="diskRoot">0 GB / 0 GB</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-low" id="diskBar" style="width: 0%"></div>
+                        </div>
+                        <div class="metric-row" style="margin-top: 15px;">
+                            <span class="metric-label">Read Speed</span>
+                            <span class="metric-value" id="diskRead">0 MB/s</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Write Speed</span>
+                            <span class="metric-value" id="diskWrite">0 MB/s</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">I/O Operations</span>
+                            <span class="metric-value" id="diskIO">0 IOPS</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Health Status</span>
+                            <span class="metric-value" style="color: var(--neon-green)">OPTIMAL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Network Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">NETWORK_INTERFACES // ETH0</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="metric-row">
+                            <span class="metric-label">Download</span>
+                            <span class="metric-value" id="netDown">0 MB/s</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-low" id="netDownBar" style="width: 0%"></div>
+                        </div>
+                        <div class="metric-row" style="margin-top: 15px;">
+                            <span class="metric-label">Upload</span>
+                            <span class="metric-value" id="netUp">0 MB/s</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-low" id="netUpBar" style="width: 0%"></div>
+                        </div>
+                        <div class="metric-row" style="margin-top: 15px;">
+                            <span class="metric-label">Total Received</span>
+                            <span class="metric-value" id="netTotalRx">0 GB</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Total Sent</span>
+                            <span class="metric-value" id="netTotalTx">0 GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Info Panel -->
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">SYSTEM_IDENTIFICATION // SPECS</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="system-info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Hostname</div>
+                                <div class="info-value" id="sysHostname">neural-os-vps</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Operating System</div>
+                                <div class="info-value" id="sysOS">Linux x86_64</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Kernel Version</div>
+                                <div class="info-value" id="sysKernel">5.15.0-generic</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Architecture</div>
+                                <div class="info-value" id="sysArch">x86_64</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Total Processes</div>
+                                <div class="info-value" id="sysProcesses">0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Active Users</div>
+                                <div class="info-value" id="sysUsers">1</div>
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn-quick" onclick="refreshMetrics()">⟳ Refresh Metrics</button>
+                            <button class="btn-quick" onclick="clearCache()">Clear System Cache</button>
+                            <button class="btn-quick" onclick="optimizeMemory()">Optimize Memory</button>
+                            <button class="btn-quick" onclick="checkUpdates()">Check Updates</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Graphs -->
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">REALTIME_ANALYTICS // PERFORMANCE_METRICS</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="network-grid">
+                            <div>
+                                <h3 style="color: var(--neon-cyan); font-family: 'Orbitron', sans-serif; font-size: 0.9rem; margin-bottom: 10px;">CPU_HISTORY</h3>
+                                <div class="graph-container">
+                                    <canvas class="graph-canvas" id="cpuGraph"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 style="color: var(--neon-green); font-family: 'Orbitron', sans-serif; font-size: 0.9rem; margin-bottom: 10px;">MEMORY_HISTORY</h3>
+                                <div class="graph-container">
+                                    <canvas class="graph-canvas" id="memGraph"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div class="tab-content" id="servicesTab">
+            <div class="dashboard-grid">
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">DAEMON_CONTROL // SERVICE_MATRIX</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="service-grid" id="serviceGrid">
+                            <!-- Services will be populated by JS -->
+                        </div>
+                        <div class="quick-actions" style="margin-top: 20px;">
+                            <button class="btn-quick" onclick="restartAllServices()">⟳ Restart All Services</button>
+                            <button class="btn-quick" onclick="checkServiceHealth()">Check Health</button>
+                            <button class="btn-quick" onclick="exportServiceStatus()">Export Status</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Processes Tab -->
+        <div class="tab-content" id="processesTab">
+            <div class="dashboard-grid">
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">PROCESS_TABLE // TASK_MANAGER</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div style="margin-bottom: 15px;">
+                            <input type="text" class="log-search" id="processSearch" placeholder="Search processes..." onkeyup="filterProcesses()">
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="process-table" id="processTable">
+                                <thead>
+                                    <tr>
+                                        <th>PID</th>
+                                        <th>USER</th>
+                                        <th>PROCESS</th>
+                                        <th>CPU %</th>
+                                        <th>MEM %</th>
+                                        <th>TIME</th>
+                                        <th>COMMAND</th>
+                                        <th>ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="processTableBody">
+                                    <!-- Processes will be populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div class="tab-content" id="logsTab">
+            <div class="dashboard-grid">
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">LOG_STREAM // SYSTEM_EVENTS</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="log-container">
+                            <div class="log-toolbar">
+                                <button class="log-filter active" data-level="all">ALL</button>
+                                <button class="log-filter" data-level="info">INFO</button>
+                                <button class="log-filter" data-level="warn">WARN</button>
+                                <button class="log-filter" data-level="error">ERROR</button>
+                                <button class="log-filter" data-level="debug">DEBUG</button>
+                                <input type="text" class="log-search" id="logSearch" placeholder="Filter logs..." onkeyup="filterLogs()">
+                                <button class="btn-quick" onclick="clearLogs()" style="margin-left: auto;">Clear</button>
+                                <button class="btn-quick" onclick="exportLogs()">Export</button>
+                            </div>
+                            <div class="log-content" id="logContent">
+                                <!-- Logs will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Tab -->
+        <div class="tab-content" id="networkTab">
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">INTERFACE_STATS // ETH0</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="network-card">
+                            <h3>IPv4 Configuration</h3>
+                            <div class="network-stat">
+                                <span>IP Address</span>
+                                <span id="netIp4">192.168.1.100</span>
+                            </div>
+                            <div class="network-stat">
+                                <span>Subnet Mask</span>
+                                <span>255.255.255.0</span>
+                            </div>
+                            <div class="network-stat">
+                                <span>Gateway</span>
+                                <span>192.168.1.1</span>
+                            </div>
+                            <div class="network-stat">
+                                <span>DNS Primary</span>
+                                <span>8.8.8.8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">CONNECTION_TRACKER // ACTIVE</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="network-card">
+                            <h3>Active Connections</h3>
+                            <div class="network-stat">
+                                <span>Established</span>
+                                <span id="connEstablished">0</span>
+                            </div>
+                            <div class="network-stat">
+                                <span>Time Wait</span>
+                                <span id="connTimeWait">0</span>
+                            </div>
+                            <div class="network-stat">
+                                <span>Close Wait</span>
+                                <span id="connCloseWait">0</span>
+                            </div>
+                            <div class="network-stat">
+                                <span>Syn Sent</span>
+                                <span id="connSynSent">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">DIAGNOSTIC_TOOLS // NETWORK_UTILITY</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="quick-actions">
+                            <button class="btn-quick" onclick="runPing()">Ping Test</button>
+                            <button class="btn-quick" onclick="runTraceroute()">Traceroute</button>
+                            <button class="btn-quick" onclick="runNslookup()">DNS Lookup</button>
+                            <button class="btn-quick" onclick="runNetstat()">Netstat</button>
+                            <button class="btn-quick" onclick="runIperf()">Bandwidth Test</button>
+                        </div>
+                        <div class="terminal-panel" style="margin-top: 20px;">
+                            <div class="terminal-header">
+                                <span class="terminal-title">NETWORK_DIAGNOSTIC_OUTPUT</span>
+                                <div class="terminal-controls">
+                                    <button class="terminal-btn close"></button>
+                                    <button class="terminal-btn minimize"></button>
+                                    <button class="terminal-btn maximize"></button>
+                                </div>
+                            </div>
+                            <div class="terminal-body" id="networkOutput" style="height: 300px;">
+                                <div class="terminal-output">Network diagnostic tools ready. Select a tool above to begin...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terminal Tab -->
+        <div class="tab-content" id="terminalTab">
+            <div class="dashboard-grid">
+                <div class="panel full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">ROOT_CONSOLE // SYSTEM_SHELL</div>
+                        <div class="panel-status"></div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="terminal-panel">
+                            <div class="terminal-header">
+                                <span class="terminal-title">MAINTENANCE_OFFICER_SHELL</span>
+                                <div class="terminal-controls">
+                                    <button class="terminal-btn close"></button>
+                                    <button class="terminal-btn minimize"></button>
+                                    <button class="terminal-btn maximize"></button>
+                                </div>
+                            </div>
+                            <div class="terminal-body" id="terminalBody">
+                                <div class="terminal-output" id="terminalOutput">Neural-OS v2.077 [Authorized Maintenance Officer Session]
+Type 'help' for available commands.
+
+</div>
+                                <div class="terminal-input-line">
+                                    <span class="terminal-prompt">root@neural-os:~#</span>
+                                    <input type="text" class="terminal-input" id="terminalInput" autofocus autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="quick-actions" style="margin-top: 15px;">
+                            <button class="btn-quick" onclick="runCommand('top')">top</button>
+                            <button class="btn-quick" onclick="runCommand('df -h')">df -h</button>
+                            <button class="btn-quick" onclick="runCommand('free -m')">free -m</button>
+                            <button class="btn-quick" onclick="runCommand('ps aux')">ps aux</button>
+                            <button class="btn-quick" onclick="runCommand('netstat -tulpn')">netstat</button>
+                            <button class="btn-quick" onclick="runCommand('dmesg | tail')">dmesg</button>
+                            <button class="btn-quick" onclick="clearTerminal()">clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // NEURAL-OS v2.077 - CHIEF MAINTENANCE OFFICER
+        // VPS Diagnostics & Maintenance Dashboard
+        // ============================================
+
+        // Global State
+        const systemState = {
+            cpu: { usage: 0, cores: 4, frequency: 2.4, temperature: 45, loadAvg: [0, 0, 0] },
+            memory: { total: 16, used: 4.2, available: 10.8, cached: 2.1, buffers: 0.5, swapTotal: 4, swapUsed: 0.1 },
+            disk: { total: 500, used: 125, readSpeed: 45, writeSpeed: 23, iops: 142 },
+            network: { download: 2.5, upload: 0.8, totalRx: 1250, totalTx: 450 },
+            processes: [],
+            services: [],
+            logs: [],
+            uptime: 0,
+            history: {
+                cpu: new Array(60).fill(0),
+                memory: new Array(60).fill(0)
+            }
+        };
+
+        // Boot Sequence
+        const bootLines = [
+            "BIOS Neural-Core v3.2.1... OK",
+            "Initializing neural pathways... OK",
+            "Loading kernel modules... OK",
+            "Mounting root filesystem... OK",
+            "Starting system services... OK",
+            "Initializing network interfaces... OK",
+            "Loading diagnostic modules... OK",
+            "Establishing secure connection... OK",
+            "",
+            "WELCOME, CHIEF MAINTENANCE OFFICER",
+            "Neural-OS v2.077 Online",
+            "System Ready."
+        ];
+
+        async function runBootSequence() {
+            const bootText = document.getElementById('bootText');
+            for (let i = 0; i < bootLines.length; i++) {
+                const line = document.createElement('div');
+                line.className = 'boot-line';
+                line.style.animationDelay = `${i * 0.1}s`;
+                line.textContent = bootLines[i];
+                bootText.appendChild(line);
+                await new Promise(r => setTimeout(r, 100));
+            }
+            await new Promise(r => setTimeout(r, 500));
+            document.getElementById('bootOverlay').style.opacity = '0';
+            document.getElementById('bootOverlay').style.transition = 'opacity 0.5s ease';
+            setTimeout(() => {
+                document.getElementById('bootOverlay').style.display = 'none';
+            }, 500);
+        }
+
+        // Matrix Rain Effect
+        function initMatrixRain() {
+            const canvas = document.getElementById('matrix-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789';
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * -100;
+            }
+
+            function draw() {
+                ctx.fillStyle = 'rgba(10, 10, 15, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#00ff41';
+                ctx.font = fontSize + 'px monospace';
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+
+            setInterval(draw, 35);
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // Tab Navigation
+        function initTabs() {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetTab = tab.dataset.tab;
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(targetTab + 'Tab').classList.add('active');
+                });
+            });
+        }
+
+        // Generate Random System Data
+        function generateSystemData() {
+            // CPU
+            systemState.cpu.usage = Math.min(100, Math.max(5, systemState.cpu.usage + (Math.random() - 0.5) * 20));
+            systemState.cpu.frequency = 2.4 + Math.random() * 0.6;
+            systemState.cpu.temperature = 40 + systemState.cpu.usage * 0.5 + Math.random() * 5;
+            systemState.cpu.loadAvg = [
+                (systemState.cpu.usage / 100 * 2).toFixed(2),
+                (systemState.cpu.usage / 100 * 1.8).toFixed(2),
+                (systemState.cpu.usage / 100 * 1.5).toFixed(2)
+            ];
+
+            // Memory
+            systemState.memory.used = Math.min(systemState.memory.total, Math.max(2, systemState.memory.used + (Math.random() - 0.5) * 0.5));
+            systemState.memory.available = systemState.memory.total - systemState.memory.used;
+            systemState.memory.cached = Math.random() * 3;
+            systemState.memory.buffers = Math.random() * 0.8;
+
+            // Disk
+            systemState.disk.readSpeed = Math.random() * 100;
+            systemState.disk.writeSpeed = Math.random() * 50;
+            systemState.disk.iops = Math.floor(50 + Math.random() * 300);
+
+            // Network
+            systemState.network.download = Math.random() * 10;
+            systemState.network.upload = Math.random() * 5;
+            systemState.network.totalRx += systemState.network.download / 100;
+            systemState.network.totalTx += systemState.network.upload / 100;
+
+            // Update history
+            systemState.history.cpu.shift();
+            systemState.history.cpu.push(systemState.cpu.usage);
+            systemState.history.memory.shift();
+            systemState.history.memory.push((systemState.memory.used / systemState.memory.total) * 100);
+
+            // Update uptime
+            systemState.uptime++;
+        }
+
+        // Update UI
+        function updateUI() {
+            // CPU
+            document.getElementById('cpuUsage').textContent = systemState.cpu.usage.toFixed(1) + '%';
+            document.getElementById('cpuBar').style.width = systemState.cpu.usage + '%';
+            document.getElementById('cpuBar').className = 'progress-bar ' + getProgressClass(systemState.cpu.usage);
+            document.getElementById('cpuCores').textContent = Math.floor(systemState.cpu.cores * systemState.cpu.usage / 100) + '/' + systemState.cpu.cores;
+            document.getElementById('cpuFreq').textContent = systemState.cpu.frequency.toFixed(2) + ' GHz';
+            document.getElementById('cpuTemp').textContent = systemState.cpu.temperature.toFixed(1) + '°C';
+            document.getElementById('loadAvg').textContent = systemState.cpu.loadAvg.join(' ');
+
+            // Memory
+            document.getElementById('memUsed').textContent = systemState.memory.used.toFixed(1) + ' GB / ' + systemState.memory.total + ' GB';
+            const memPercent = (systemState.memory.used / systemState.memory.total) * 100;
+            document.getElementById('memBar').style.width = memPercent + '%';
+            document.getElementById('memBar').className = 'progress-bar ' + getProgressClass(memPercent);
+            document.getElementById('memAvailable').textContent = systemState.memory.available.toFixed(1) + ' GB';
+            document.getElementById('memCached').textContent = systemState.memory.cached.toFixed(1) + ' GB';
+            document.getElementById('memBuffers').textContent = systemState.memory.buffers.toFixed(1) + ' GB';
+            document.getElementById('swapUsage').textContent = systemState.memory.swapUsed.toFixed(1) + ' GB / ' + systemState.memory.swapTotal + ' GB';
+
+            // Disk
+            document.getElementById('diskRoot').textContent = systemState.disk.used + ' GB / ' + systemState.disk.total + ' GB';
+            const diskPercent = (systemState.disk.used / systemState.disk.total) * 100;
+            document.getElementById('diskBar').style.width = diskPercent + '%';
+            document.getElementById('diskBar').className = 'progress-bar ' + getProgressClass(diskPercent);
+            document.getElementById('diskRead').textContent = systemState.disk.readSpeed.toFixed(1) + ' MB/s';
+            document.getElementById('diskWrite').textContent = systemState.disk.writeSpeed.toFixed(1) + ' MB/s';
+            document.getElementById('diskIO').textContent = systemState.disk.iops + ' IOPS';
+
+            // Network
+            document.getElementById('netDown').textContent = systemState.network.download.toFixed(2) + ' MB/s';
+            document.getElementById('netDownBar').style.width = Math.min(100, systemState.network.download * 10) + '%';
+            document.getElementById('netUp').textContent = systemState.network.upload.toFixed(2) + ' MB/s';
+            document.getElementById('netUpBar').style.width = Math.min(100, systemState.network.upload * 10) + '%';
+            document.getElementById('netTotalRx').textContent = systemState.network.totalRx.toFixed(2) + ' GB';
+            document.getElementById('netTotalTx').textContent = systemState.network.totalTx.toFixed(2) + ' GB';
+
+            // System time
+            const now = new Date();
+            document.getElementById('systemTime').textContent = now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+
+            // Uptime
+            const days = Math.floor(systemState.uptime / 86400);
+            const hours = Math.floor((systemState.uptime % 86400) / 3600);
+            const minutes = Math.floor((systemState.uptime % 3600) / 60);
+            const seconds = systemState.uptime % 60;
+            document.getElementById('uptimeDisplay').textContent = `UPTIME: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+            // Check for alerts
+            checkAlerts();
+        }
+
+        function getProgressClass(value) {
+            if (value < 50) return 'progress-low';
+            if (value < 75) return 'progress-medium';
+            if (value < 90) return 'progress-high';
+            return 'progress-critical';
+        }
+
+        function checkAlerts() {
+            const alertBanner = document.getElementById('alertBanner');
+            const alertText = document.getElementById('alertText');
+            
+            if (systemState.cpu.usage > 90) {
+                alertText.textContent = 'CRITICAL: CPU usage exceeds 90%';
+                alertBanner.classList.add('show');
+            } else if (systemState.memory.used / systemState.memory.total > 0.9) {
+                alertText.textContent = 'WARNING: Memory usage exceeds 90%';
+                alertBanner.classList.add('show');
+            } else if (systemState.cpu.temperature > 80) {
+                alertText.textContent = 'WARNING: CPU temperature exceeds 80°C';
+                alertBanner.classList.add('show');
+            } else {
+                alertBanner.classList.remove('show');
+            }
+        }
+
+        // Draw Graphs
+        function drawGraph(canvasId, data, color) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+
+            // Draw data line
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const stepX = canvas.width / (data.length - 1);
+            const maxVal = 100;
+
+            data.forEach((val, i) => {
+                const x = i * stepX;
+                const y = canvas.height - (val / maxVal) * canvas.height;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+
+            ctx.stroke();
+
+            // Fill area under line
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.closePath();
+            ctx.fillStyle = color.replace(')', ', 0.1)').replace('rgb', 'rgba');
+            ctx.fill();
+        }
+
+        // Initialize Services
+        function initServices() {
+            const services = [
+                { name: 'nginx', icon: '🌐', status: 'online' },
+                { name: 'mysql', icon: '🗄️', status: 'online' },
+                { name: 'redis', icon: '⚡', status: 'online' },
+                { name: 'docker', icon: '🐳', status: 'online' },
+                { name: 'ssh', icon: '🔐', status: 'online' },
+                { name: 'cron', icon: '⏰', status: 'online' },
+                { name: 'fail2ban', icon: '🛡️', status: 'online' },
+                { name: 'postgresql', icon: '🐘', status: 'offline' },
+                { name: 'mongodb', icon: '🍃', status: 'online' },
+                { name: 'elasticsearch', icon: '🔍', status: 'warning' },
+                { name: 'rabbitmq', icon: '🐰', status: 'online' },
+                { name: 'prometheus', icon: '📊', status: 'online' }
+            ];
+
+            systemState.services = services;
+            renderServices();
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('serviceGrid');
+            grid.innerHTML = '';
+
+            systemState.services.forEach(service => {
+                const item = document.createElement('div');
+                item.className = 'service-item';
+                item.innerHTML = `
+                    <div class="service-icon">${service.icon}</div>
+                    <div class="service-name">${service.name}</div>
+                    <div class="service-status status-${service.status}">${service.status}</div>
+                `;
+                item.onclick = () => toggleService(service.name);
+                grid.appendChild(item);
+            });
+        }
+
+        function toggleService(name) {
+            const service = systemState.services.find(s => s.name === name);
+            if (service) {
+                service.status = service.status === 'online' ? 'offline' : 'online';
+                renderServices();
+                addLog(`Service ${name} ${service.status === 'online' ? 'started' : 'stopped'}`, 'info');
+            }
+        }
+
+        // Initialize Processes
+        function initProcesses() {
+            const processes = [
+                { pid: 1, user: 'root', name: 'systemd', cpu: 0.1, mem: 0.2, time: '00:00:01', command: '/sbin/init' },
+                { pid: 245, user: 'root', name: 'sshd', cpu: 0.0, mem: 0.3, time: '00:02:15', command: '/usr/sbin/sshd -D' },
+                { pid: 312, user: 'www-data', name: 'nginx', cpu: 0.5, mem: 1.2, time: '00:15:30', command: 'nginx: worker process' },
+                { pid: 328, user: 'www-data', name: 'nginx', cpu: 0.3, mem: 1.1, time: '00:15:28', command: 'nginx: worker process' },
+                { pid: 445, user: 'mysql', name: 'mysqld', cpu: 2.5, mem: 8.5, time: '02:30:45', command: '/usr/sbin/mysqld' },
+                { pid: 512, user: 'redis', name: 'redis-server', cpu: 0.2, mem: 0.8, time: '01:45:20', command: '/usr/bin/redis-server' },
+                { pid: 678, user: 'root', name: 'dockerd', cpu: 1.2, mem: 2.5, time: '03:20:10', command: '/usr/bin/dockerd' },
+                { pid: 892, user: 'app', name: 'node', cpu: 5.5, mem: 4.2, time: '00:45:30', command: 'node server.js' },
+                { pid: 923, user: 'app', name: 'python', cpu: 3.2, mem: 3.8, time: '00:38:15', command: 'python3 app.py' },
+                { pid: 1045, user: 'root', name: 'rsyslogd', cpu: 0.1, mem: 0.4, time: '05:10:20', command: '/usr/sbin/rsyslogd' }
+            ];
+
+            systemState.processes = processes;
+            renderProcesses();
+        }
+
+        function renderProcesses() {
+            const tbody = document.getElementById('processTableBody');
+            tbody.innerHTML = '';
+
+            systemState.processes.forEach(proc => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${proc.pid}</td>
+                    <td>${proc.user}</td>
+                    <td>${proc.name}</td>
+                    <td>${proc.cpu.toFixed(1)}%</td>
+                    <td>${proc.mem.toFixed(1)}%</td>
+                    <td>${proc.time}</td>
+                    <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${proc.command}</td>
+                    <td>
+                        <div class="process-actions">
+                            <button class="btn-action" onclick="showProcessDetails(${proc.pid})">INFO</button>
+                            <button class="btn-action kill" onclick="killProcess(${proc.pid})">KILL</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterProcesses() {
+            const search = document.getElementById('processSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#processTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        }
+
+        function showProcessDetails(pid) {
+            addLog(`Process details for PID ${pid} retrieved`, 'info');
+        }
+
+        function killProcess(pid) {
+            systemState.processes = systemState.processes.filter(p => p.pid !== pid);
+            renderProcesses();
+            addLog(`Process ${pid} terminated`, 'warn');
+        }
+
+        // Initialize Logs
+        function initLogs() {
+            const logs = [
+                { timestamp: new Date(Date.now() - 1000), level: 'info', message: 'System startup complete' },
+                { timestamp: new Date(Date.now() - 5000), level: 'info', message: 'Nginx service started successfully' },
+                { timestamp: new Date(Date.now() - 10000), level: 'info', message: 'MySQL connection pool initialized' },
+                { timestamp: new Date(Date.now() - 15000), level: 'warn', message: 'High memory usage detected on process 892' },
+                { timestamp: new Date(Date.now() - 20000), level: 'info', message: 'Backup completed: /var/backups/daily.tar.gz' },
+                { timestamp: new Date(Date.now() - 30000), level: 'error', message: 'Failed to connect to external API: timeout' },
+                { timestamp: new Date(Date.now() - 45000), level: 'debug', message: 'Cache cleared: 152 items removed' },
+                { timestamp: new Date(Date.now() - 60000), level: 'info', message: 'Cron job executed: cleanup.sh' }
+            ];
+
+            systemState.logs = logs;
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logContent');
+            container.innerHTML = '';
+
+            systemState.logs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.dataset.level = log.level;
+                entry.innerHTML = `
+                    <span class="log-timestamp">${log.timestamp.toISOString().slice(0, 19)}</span>
+                    <span class="log-level ${log.level}">${log.level}</span>
+                    <span class="log-message">${log.message}</span>
+                `;
+                container.appendChild(entry);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addLog(message, level = 'info') {
+            systemState.logs.push({
+                timestamp: new Date(),
+                level: level,
+                message: message
+            });
+            if (systemState.logs.length > 100) {
+                systemState.logs.shift();
+            }
+            renderLogs();
+        }
+
+        function filterLogs() {
+            const search = document.getElementById('logSearch').value.toLowerCase();
+            const activeFilter = document.querySelector('.log-filter.active').dataset.level;
+            const entries = document.querySelectorAll('.log-entry');
+
+            entries.forEach(entry => {
+                const level = entry.dataset.level;
+                const text = entry.textContent.toLowerCase();
+                const matchesLevel = activeFilter === 'all' || level === activeFilter;
+                const matchesSearch = text.includes(search);
+                entry.style.display = matchesLevel && matchesSearch ? '' : 'none';
+            });
+        }
+
+        // Log filters
+        document.querySelectorAll('.log-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.log-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterLogs();
+            });
+        });
+
+        // Terminal Functions
+        const terminalOutput = document.getElementById('terminalOutput');
+        const terminalInput = document.getElementById('terminalInput');
+
+        terminalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = terminalInput.value.trim();
+                if (cmd) {
+                    executeCommand(cmd);
+                    terminalInput.value = '';
+                }
+            }
+        });
+
+        function executeCommand(cmd) {
+            terminalOutput.innerHTML += `root@neural-os:~# ${cmd}\n`;
+            
+            const responses = {
+                'help': `Available commands:
+  help          - Show this help message
+  clear         - Clear terminal
+  top           - Show system processes
+  df -h         - Show disk usage
+  free -m       - Show memory usage
+  ps aux        - List all processes
+  netstat       - Show network connections
+  dmesg         - Show kernel messages
+  reboot        - Reboot system (simulated)
+  shutdown      - Shutdown system (simulated)
+  status        - Show system status`,
+                'clear': '__CLEAR__',
+                'top': generateTopOutput(),
+                'df -h': `Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       500G  125G  375G  25% /
+/dev/sdb1       1.0T  250G  750G  25% /data
+tmpfs           8.0G  512M  7.5G   7% /run`,
+                'free -m': `              total        used        free      shared  buff/cache   available
+Mem:          16384        4300         200         512       11884       11000
+Swap:          4096         100        3996`,
+                'ps aux': generatePsOutput(),
+                'netstat': generateNetstatOutput(),
+                'dmesg': `[    0.000000] Linux version 5.15.0-generic
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz root=UUID=xxx
+[    1.234567] Neural-OS v2.077 initialized
+[    2.345678] CPU: Intel(R) Xeon(R) CPU @ 2.40GHz
+[    3.456789] Memory: 16384MB available`,
+                'reboot': 'System reboot scheduled... (simulated)',
+                'shutdown': 'System shutdown scheduled... (simulated)',
+                'status': `System Status:
+  CPU Usage: ${systemState.cpu.usage.toFixed(1)}%
+  Memory: ${systemState.memory.used.toFixed(1)}/${systemState.memory.total} GB
+  Disk: ${systemState.disk.used}/${systemState.disk.total} GB
+  Uptime: ${systemState.uptime}s
+  Services: ${systemState.services.filter(s => s.status === 'online').length}/${systemState.services.length} online`
+            };
+
+            const response = responses[cmd] || `Command not found: ${cmd}. Type 'help' for available commands.`;
+            
+            if (response === '__CLEAR__') {
+                terminalOutput.innerHTML = '';
+            } else {
+                terminalOutput.innerHTML += response + '\n\n';
+            }
+
+            const terminalBody = document.getElementById('terminalBody');
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        function runCommand(cmd) {
+            terminalInput.value = cmd;
+            executeCommand(cmd);
+        }
+
+        function clearTerminal() {
+            executeCommand('clear');
+        }
+
+        function generateTopOutput() {
+            let output = 'PID USER      PR  NI    VIRT    RES    SHR S  %CPU %MEM     TIME+ COMMAND\n';
+            systemState.processes.forEach(p => {
+                output += `${p.pid.toString().padStart(5)} ${p.user.padEnd(9)} 20   0  ${(Math.random()*1000).toFixed(1)}m  ${(p.mem*100).toFixed(1)}m   5.2m S   ${p.cpu.toFixed(1)}  ${p.mem.toFixed(1)}   ${p.time} ${p.command.slice(0, 20)}\n`;
+            });
+            return output;
+        }
+
+        function generatePsOutput() {
+            let output = '';
+            systemState.processes.forEach(p => {
+                output += `${p.user.padEnd(8)} ${p.pid.toString().padStart(5)}  0.0  ${p.cpu.toFixed(1)}  ${p.mem.toFixed(1)}  ${p.time} ?        Ss   Jan01   0:00 ${p.command}\n`;
+            });
+            return output;
+        }
+
+        function generateNetstatOutput() {
+            return `Active Internet connections (servers and established)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      245/sshd
+tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN      312/nginx
+tcp        0      0 0.0.0.0:443             0.0.0.0:*               LISTEN      312/nginx
+tcp        0      0 127.0.0.1:3306          0.0.0.0:*               LISTEN      445/mysqld
+tcp        0      0 127.0.0.1:6379          0.0.0.0:*               LISTEN      512/redis-server`;
+        }
+
+        // Quick Actions
+        function refreshMetrics() {
+            generateSystemData();
+            updateUI();
+            addLog('Metrics refreshed manually', 'info');
+        }
+
+        function clearCache() {
+            systemState.memory.cached = 0.1;
+            addLog('System cache cleared successfully', 'info');
+            updateUI();
+        }
+
+        function optimizeMemory() {
+            systemState.memory.used *= 0.9;
+            addLog('Memory optimization completed', 'info');
+            updateUI();
+        }
+
+        function checkUpdates() {
+            addLog('Checking for system updates...', 'info');
+            setTimeout(() => {
+                addLog('5 updates available: kernel, nginx, openssl, curl, systemd', 'warn');
+            }, 2000);
+        }
+
+        function restartAllServices() {
+            addLog('Restarting all services...', 'warn');
+            systemState.services.forEach(s => {
+                if (s.status !== 'online') s.status = 'online';
+            });
+            renderServices();
+            setTimeout(() => addLog('All services restarted successfully', 'info'), 2000);
+        }
+
+        function checkServiceHealth() {
+            addLog('Running service health checks...', 'info');
+            setTimeout(() => addLog('Health check complete: 11/12 services healthy', 'info'), 1500);
+        }
+
+        function exportServiceStatus() {
+            addLog('Service status exported to /var/log/services.json', 'info');
+        }
+
+        function clearLogs() {
+            systemState.logs = [];
+            renderLogs();
+        }
+
+        function exportLogs() {
+            addLog('Logs exported to /var/log/export.tar.gz', 'info');
+        }
+
+        // Network Diagnostics
+        function runPing() {
+            const output = document.getElementById('networkOutput');
+            output.innerHTML = '<div class="terminal-output">PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=14.2 ms\n64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=13.8 ms\n64 bytes from 8.8.8.8: icmp_seq=3 ttl=117 time=14.1 ms\n64 bytes from 8.8.8.8: icmp_seq=4 ttl=117 time=13.9 ms\n\n--- 8.8.8.8 ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3003ms\nrtt min/avg/max/mdev = 13.8/14.0/14.2/0.2 ms</div>';
+        }
+
+        function runTraceroute() {
+            const output = document.getElementById('networkOutput');
+            output.innerHTML = '<div class="terminal-output">traceroute to google.com (142.250.80.46), 30 hops max\n 1  192.168.1.1 (192.168.1.1)  1.234 ms  1.123 ms  1.089 ms\n 2  10.0.0.1 (10.0.0.1)  5.432 ms  5.321 ms  5.234 ms\n 3  isp-gateway.net (203.0.113.1)  10.123 ms  9.987 ms  10.234 ms\n 4  core-router.isp.net (198.51.100.1)  15.432 ms  15.321 ms  15.123 ms\n 5  142.250.80.46 (142.250.80.46)  20.123 ms  19.987 ms  20.234 ms</div>';
+        }
+
+        function runNslookup() {
+            const output = document.getElementById('networkOutput');
+            output.innerHTML = '<div class="terminal-output">Server:         8.8.8.8\nAddress:        8.8.8.8#53\n\nNon-authoritative answer:\nName:   google.com\nAddress: 142.250.80.46\nName:   google.com\nAddress: 2607:f8b0:4004:c06::64</div>';
+        }
+
+        function runNetstat() {
+            const output = document.getElementById('networkOutput');
+            output.innerHTML = '<div class="terminal-output">Active Internet connections (servers and established)\nProto Recv-Q Send-Q Local Address           Foreign Address         State\ntcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN\ntcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN\ntcp        0      0 0.0.0.0:443             0.0.0.0:*               LISTEN\ntcp        0    512 192.168.1.100:22        203.0.113.45:51234      ESTABLISHED\ntcp        0      0 192.168.1.100:80        198.51.100.22:34567     TIME_WAIT\n\nActive UNIX domain sockets (servers and established)\nProto RefCnt Flags       Type       State         I-Node   Path\nunix  2      [ ACC ]     STREAM     LISTENING     12345    /var/run/docker.sock\nunix  2      [ ACC ]     STREAM     LISTENING     12346    /var/run/mysql.sock</div>';
+        }
+
+        function runIperf() {
+            const output = document.getElementById('networkOutput');
+            output.innerHTML = '<div class="terminal-output">Connecting to host iperf.he.net, port 5201\n[  5] local 192.168.1.100 port 54321 connected to 216.218.227.10 port 5201\n[ ID] Interval           Transfer     Bitrate\n[  5]   0.00-1.00   sec  12.5 MBytes   105 Mbits/sec\n[  5]   1.00-2.00   sec  13.2 MBytes   111 Mbits/sec\n[  5]   2.00-3.00   sec  12.8 MBytes   107 Mbits/sec\n[  5]   3.00-4.00   sec  13.5 MBytes   113 Mbits/sec\n[  5]   4.00-5.00   sec  12.9 MBytes   108 Mbits/sec\n- - - - - - - - - - - - - - - - - - - - - - - - -\n[ ID] Interval           Transfer     Bitrate\n[  5]   0.00-5.00   sec  64.9 MBytes   109 Mbits/sec                  sender\n[  5]   0.00-5.00   sec  64.7 MBytes   109 Mbits/sec                  receiver\n\niperf Done.</div>';
+        }
+
+        // Update Network Stats
+        function updateNetworkStats() {
+            document.getElementById('connEstablished').textContent = Math.floor(Math.random() * 50 + 20);
+            document.getElementById('connTimeWait').textContent = Math.floor(Math.random() * 20 + 5);
+            document.getElementById('connCloseWait').textContent = Math.floor(Math.random() * 10);
+            document.getElementById('connSynSent').textContent = Math.floor(Math.random() * 5);
+        }
+
+        // Main Update Loop
+        function mainLoop() {
+            generateSystemData();
+            updateUI();
+            drawGraph('cpuGraph', systemState.history.cpu, 'rgb(0, 243, 255)');
+            drawGraph('memGraph', systemState.history.memory, 'rgb(0, 255, 65)');
+            updateNetworkStats();
+
+            // Randomly fluctuate process CPU/Mem
+            systemState.processes.forEach(p => {
+                p.cpu = Math.max(0, p.cpu + (Math.random() - 0.5) * 2);
+                p.mem = Math.max(0.1, p.mem + (Math.random() - 0.5) * 0.2);
+            });
+            renderProcesses();
+
+            // Occasionally add log
+            if (Math.random() < 0.1) {
+                const messages = [
+                    'Cron job executed successfully',
+                    'Connection from 192.168.1.45',
+                    'Cache hit ratio: 94%',
+                    'Garbage collection completed',
+                    'Backup snapshot created'
+                ];
+                addLog(messages[Math.floor(Math.random() * messages.length)], 'info');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initMatrixRain();
+            runBootSequence();
+            initTabs();
+            initServices();
+            initProcesses();
+            initLogs();
+            
+            // Start main loop
+            setInterval(mainLoop, 1000);
+            
+            // Initial render
+            updateUI();
+            drawGraph('cpuGraph', systemState.history.cpu, 'rgb(0, 243, 255)');
+            drawGraph('memGraph', systemState.history.memory, 'rgb(0, 255, 65)');
+        });
+    </script>
+</body>
+</html>
